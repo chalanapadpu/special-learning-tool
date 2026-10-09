@@ -1,0 +1,19 @@
+{
+  "name": "brightsteps-special-learning-tool",
+  "version": "1.0.0",
+  "description": "Browser-based computer-aided learning and AAC communication tool for special schools and intellectually challenged students.",
+  "scripts": {
+    "start": "npx serve -l 3000 ."
+  },
+  "keywords": [
+    "special-education",
+    "accessibility",
+    "aac",
+    "intellectual-disabilities",
+    "neurodivergent",
+    "iep-tracking",
+    "sensory-calming"
+  ],
+  "author": "Special Education Technology Initiative",
+  "license": "MIT"
+}

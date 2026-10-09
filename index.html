@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>BrightSteps | Special Education Learning Tool</title>
+  <meta name="description"
+    content="Computer-based interactive learning and communication tool for students with special educational needs and intellectual challenges.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<script>
+  async function checkLogin() {
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:5000/api/me",
+        {
+          method: "GET",
+          credentials: "include"
+        }
+      );
+
+      const data = await response.json();
+
+      if (!data.logged_in) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      console.log("Logged in as:", data.name);
+
+    } catch (error) {
+      console.error("Could not connect to backend:", error);
+    }
+  }
+
+  checkLogin();
+</script>
+
+<body class="theme-pastel font-large">
+
+  <!-- ================= APP HEADER ================= -->
+  <header class="app-header" role="banner">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="brand-logo-icon" aria-hidden="true">🌱</div>
+        <div>
+          <h1 class="brand-title">BrightSteps</h1>
+          <span class="brand-badge">Special School Interactive Learning</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Active Student Selector Button -->
+        <button class="student-chip" id="header-student-chip" title="Click to switch student"
+          aria-label="Current Student Profile">
+          <span class="student-avatar" id="header-student-avatar">👧</span>
+          <span class="student-name" id="header-student-name">Maya</span>
+          <span class="stars-pill" title="Golden Stars Earned">
+            ⭐ <span id="header-student-stars">0</span>
+          </span>
+        </button>
+
+        <!-- Quick Calming Break -->
+        <button class="header-btn btn-zen" id="header-zen-break-btn" title="Go to Calming Zone">
+          <span>🧘</span> Zen Break
+        </button>
+
+        <!-- Quick Contrast Toggle -->
+        <button class="header-btn" id="header-contrast-toggle-btn" title="Toggle High Contrast Mode">
+          <span>🎨</span> Contrast
+        </button>
+
+        <!-- Audio Mute/Unmute Toggle -->
+        <button class="header-btn" id="header-mute-toggle-btn" title="Mute/Unmute Audio and Voice">
+          <span>🔊</span> Audio On
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= EMERGENCY AAC TOP BAR ================= -->
+  <section class="emergency-top-bar" aria-label="Quick Communication Bar">
+    <div class="emergency-bar-inner">
+      <span class="emergency-label">Quick Needs:</span>
+      <div class="emergency-chips-group">
+        <button class="emergency-chip chip-danger" data-phrase="Help" data-speech="I need help please!">
+          <span>🆘</span> Help!
+        </button>
+        <button class="emergency-chip" data-phrase="Bathroom" data-speech="I need to use the bathroom.">
+          <span>🚽</span> Bathroom
+        </button>
+        <button class="emergency-chip chip-water" data-phrase="Water" data-speech="I want some water to drink.">
+          <span>💧</span> Water
+        </button>
+        <button class="emergency-chip" data-phrase="Hungry" data-speech="I am hungry. I want a snack.">
+          <span>🥪</span> Hungry
+        </button>
+        <button class="emergency-chip chip-rest" data-phrase="Take a Break" data-speech="I need a quiet break please.">
+          <span>🧘</span> Quiet Break
+        </button>
+        <button class="emergency-chip" data-phrase="Yes" data-speech="Yes!">
+          <span>✅</span> Yes
+        </button>
+        <button class="emergency-chip" data-phrase="No" data-speech="No thank you.">
+          <span>❌</span> No
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN NAVIGATION ================= -->
+  <nav class="main-nav" role="navigation" aria-label="Learning Modules Navigation">
+    <div class="main-nav-container" role="tablist">
+      <button class="main-nav-btn active" data-view="aac" role="tab" aria-selected="true" id="tab-aac">
+        <span>🗣️</span> Communication (AAC)
+      </button>
+      <button class="main-nav-btn" data-view="emotions" role="tab" aria-selected="false" id="tab-emotions">
+        <span>💖</span> Feelings & Mood
+      </button>
+      <button class="main-nav-btn" data-view="routines" role="tab" aria-selected="false" id="tab-routines">
+        <span>🧼</span> Daily Routines (ADL)
+      </button>
+      <button class="main-nav-btn" data-view="cognition" role="tab" aria-selected="false" id="tab-cognition">
+        <span>🎨</span> Colors & Shapes
+      </button>
+      <button class="main-nav-btn" data-view="sensory" role="tab" aria-selected="false" id="tab-sensory">
+        <span>🧘</span> Calming Zen Zone
+      </button>
+      <button class="main-nav-btn btn-teacher-tab" data-view="teacher" role="tab" aria-selected="false"
+        id="tab-teacher">
+        <span>👩‍🏫</span> Teacher & IEP Portal
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= APP CONTENT VIEWS ================= -->
+  <main class="app-main" id="main-content" role="main">
+
+    <!-- VIEW 1: AAC COMMUNICATION BOARD -->
+    <section class="view-section active" id="view-aac" role="tabpanel" aria-labelledby="tab-aac">
+      <div class="card-hero">
+        <h2 class="section-title">Picture Communication Board</h2>
+        <p class="section-subtitle">Tap cards to speak your thoughts or build full sentences.</p>
+      </div>
+
+      <!-- Sentence Strip -->
+      <div class="aac-sentence-strip-wrap">
+        <div class="aac-sentence-items" id="aac-sentence-items" role="region" aria-label="Sentence in progress">
+          <span class="aac-strip-empty">Tap cards below to build your sentence...</span>
+        </div>
+        <div class="aac-strip-actions">
+          <button class="btn btn-primary btn-large" id="aac-speak-sentence-btn" disabled>
+            <span>▶</span> Speak Sentence
+          </button>
+          <button class="btn btn-secondary btn-large" id="aac-clear-btn" disabled>
+            <span>🗑️</span> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Navigation -->
+      <div class="aac-category-nav" id="aac-category-nav" role="tablist"></div>
+
+      <!-- Card Grid -->
+      <div class="aac-card-grid" id="aac-card-grid" role="region" aria-label="Communication Cards"></div>
+    </section>
+
+    <!-- VIEW 2: SOCIAL EMOTIONAL LEARNING -->
+    <section class="view-section" id="view-emotions" role="tabpanel" aria-labelledby="tab-emotions">
+      <div class="emotions-subnav" id="emotions-subnav"></div>
+      <div id="emotions-content"></div>
+    </section>
+
+    <!-- VIEW 3: DAILY LIVING ROUTINES -->
+    <section class="view-section" id="view-routines" role="tabpanel" aria-labelledby="tab-routines">
+      <div class="routine-tab-list" id="routine-tab-list"></div>
+      <div id="routine-interactive-area"></div>
+    </section>
+
+    <!-- VIEW 4: FOUNDATIONAL COGNITION -->
+    <section class="view-section" id="view-cognition" role="tabpanel" aria-labelledby="tab-cognition">
+      <div class="cognition-subnav" id="cognition-subnav"></div>
+      <div id="cognition-content"></div>
+    </section>
+
+    <!-- VIEW 5: SENSORY REGULATION & ZEN ZONE -->
+    <section class="view-section" id="view-sensory" role="tabpanel" aria-labelledby="tab-sensory">
+      <div class="sensory-subnav" id="sensory-subnav"></div>
+      <div id="sensory-content"></div>
+    </section>
+
+    <!-- VIEW 6: TEACHER & THERAPIST IEP PORTAL -->
+    <section class="view-section" id="view-teacher" role="tabpanel" aria-labelledby="tab-teacher">
+      <div id="teacher-portal-content"></div>
+    </section>
+
+  </main>
+
+  <!-- ================= TEACHER PIN MODAL ================= -->
+  <div class="modal-backdrop" id="teacher-pin-modal" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="modal-card">
+      <h3 id="pin-modal-title">🔒 Teacher & Therapist Access</h3>
+      <p>Please enter your 4-digit security PIN to access student IEP records and classroom configuration. (Default PIN:
+        <strong>1234</strong>)
+      </p>
+      <div class="pin-input-group">
+        <input type="password" id="teacher-pin-input" class="pin-input" maxlength="6" placeholder="••••"
+          autocomplete="off" />
+        <div id="teacher-pin-error" class="pin-error-text hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="teacher-pin-cancel">Cancel</button>
+        <button class="btn btn-primary" id="teacher-pin-submit">Unlock Hub</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCRIPTS ================= -->
+
+
+  <script src="js/audio.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/aac.js"></script>
+  <script src="js/emotions.js"></script>
+  <script src="js/routines.js"></script>
+  <script src="js/cognition.js"></script>
+  <script src="js/sensory.js"></script>
+  <script src="js/teacher.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    async function checkLogin() {
+      try {
+        const response = await fetch(
+          "http://127.0.0.1:5000/api/me",
+          {
+            method: "GET",
+            credentials: "include"
+          }
+        );
+
+        const data = await response.json();
+
+        if (!data.logged_in) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        console.log("Logged in as:", data.name);
+
+      } catch (error) {
+        console.error("Could not connect to backend:", error);
+      }
+    }
+
+    checkLogin();
+  </script>
+
+</body>
+
+</html>
