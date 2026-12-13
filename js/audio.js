@@ -183,7 +183,7 @@ class AudioEngine {
       try {
         if (node.stop) node.stop();
         if (node.disconnect) node.disconnect();
-      } catch (e) {}
+      } catch (e) { }
     });
     this.ambientNodes = [];
     if (this.ambientTimer) {
@@ -232,47 +232,74 @@ class AudioEngine {
   }
 
   // Synthesize gentle ocean wave swell
+
   startWavesSynth() {
-    const bufferSize = 2 * this.ctx.sampleRate;
-    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const output = noiseBuffer.getChannelData(0);
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // Generate ocean noise
+    const bufferSize = 2 * ctx.sampleRate;
+    const buffer = ctx.createBuffer(
+      1,
+      bufferSize,
+      ctx.sampleRate
+    );
+
+    const data = buffer.getChannelData(0);
+
     for (let i = 0; i < bufferSize; i++) {
-      output[i] = (Math.random() * 2 - 1) * 0.15;
+      data[i] = (Math.random() * 2 - 1) * 0.5;
     }
 
-    const noise = this.ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
+    // Continuous looping noise
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
     noise.loop = true;
 
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(350, this.ctx.currentTime);
-    filter.Q.setValueAtTime(2.0, this.ctx.currentTime);
+    // Smooth ocean sound filter
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(650, now);
 
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.05 * this.volume, this.ctx.currentTime);
+    // Main volume
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.14 * this.volume, now);
 
-    // LFO to modulate swell
-    const lfo = this.ctx.createOscillator();
+    // Slow wave movement
+    const lfo = ctx.createOscillator();
     lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(0.12, this.ctx.currentTime); // ~8 sec wave period
+    lfo.frequency.setValueAtTime(0.12, now);
 
-    const lfoGain = this.ctx.createGain();
-    lfoGain.gain.setValueAtTime(0.2 * this.volume, this.ctx.currentTime);
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.setValueAtTime(0.10 * this.volume, now);
 
-    lfo.connect(lfoGain.gain);
+    // Connect audio components
+    lfo.connect(lfoGain);
+    lfoGain.connect(gain.gain);
+
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(ctx.destination);
 
+    // Start audio
     noise.start();
     lfo.start();
-    this.ambientNodes.push(noise, filter, gain, lfo, lfoGain);
+
+    // Save nodes for Stop All Sounds
+    this.ambientNodes.push(
+      noise,
+      filter,
+      gain,
+      lfo,
+      lfoGain
+    );
   }
 
   // Synthesize peaceful meditative warm chord drone
+
   startCalmDroneSynth() {
-    const freqs = [130.81, 196.00, 261.63, 329.63]; // C3, G3, C4, E4
+    const freqs = [130.81, 196.00, 261.63, 329.63];
+
     freqs.forEach(freq => {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -280,15 +307,23 @@ class AudioEngine {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
 
-      gain.gain.setValueAtTime(0.06 * this.volume, this.ctx.currentTime);
+      const now = this.ctx.currentTime;
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(
+        0.10 * this.volume,
+        now + 1.5
+      );
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
       osc.start();
+
       this.ambientNodes.push(osc, gain);
     });
   }
+
 
   // Synthesize random gentle meditative chimes
   startChimesSynth() {
@@ -304,7 +339,7 @@ class AudioEngine {
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(0.12 * this.volume, now + 0.05);
+      gain.gain.linearRampToValueAtTime(0.12 * this.volume, now + 0.12);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5);
 
       osc.connect(gain);

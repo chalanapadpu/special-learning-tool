@@ -170,7 +170,7 @@ class AppRouter {
   }
 
   bindEmergencyBar() {
-    const bar = document.getElementById('emergency-quick-bar');
+    const bar = document.querySelector('.emergency-top-bar');
     if (!bar) return;
 
     bar.addEventListener('click', (e) => {

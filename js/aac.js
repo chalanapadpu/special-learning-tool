@@ -94,8 +94,8 @@ class AACController {
     const grid = document.getElementById('aac-card-grid');
     if (!grid) return;
 
-    const filtered = this.activeCategory === 'all' 
-      ? AAC_CARDS 
+    const filtered = this.activeCategory === 'all'
+      ? AAC_CARDS
       : AAC_CARDS.filter(c => c.category === this.activeCategory);
 
     grid.innerHTML = filtered.map(card => `
@@ -210,7 +210,7 @@ class AACController {
   speakQuick(text, voiceText) {
     window.audioEngine.playPop();
     window.speechEngine.speak(voiceText || text);
-    window.storageManager.logActivity(`Quick AAC: ${text}`, 'aac', 1);
+    window.storageManager.logActivity(`Quick AAC: ${text}`, 'aac', 0);
   }
 }
 
